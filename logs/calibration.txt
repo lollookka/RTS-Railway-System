@@ -1,0 +1,14 @@
+Calibration run (Step 1)
+Sketch: calibration/step1_rate.ino
+Board: Wokwi ESP32-C3, Arduino template
+Date: 2026-12-06
+Runs per size: 20, worst case kept
+
+=== Calibration: iterations vs time ===
+10000 iterations -> worst 3887 us -> about 2572 iterations per ms
+50000 iterations -> worst 19420 us -> about 2574 iterations per ms
+100000 iterations -> worst 38803 us -> about 2577 iterations per ms
+200000 iterations -> worst 77603 us -> about 2577 iterations per ms
+=== Done ===
+
+Rate used: about 2575 iterations per ms

@@ -1,0 +1,13 @@
+WCET check (Step 2)
+Sketch: calibration/step2_wcet.ino
+Board: Wokwi ESP32-C3, Arduino template
+Date: 2026-12-06
+Runs per task: 100
+Iterations: Gate 5150, Link 2575, Sensor 12875, Monitor 77250
+
+=== WCET check, 100 runs each ===
+GateControlTask  : best 2001 us, avg 2001 us, worst 2002 us
+CommLinkTask     : best 1002 us, avg 1003 us, worst 1036 us
+TrackSensorTask  : best 4998 us, avg 4998 us, worst 4999 us
+SystemMonitorTask: best 29938 us, avg 29970 us, worst 29972 us
+=== Done ===
