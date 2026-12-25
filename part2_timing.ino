@@ -2,6 +2,8 @@
 
 const uint32_t ITER_PER_MS = 2575;   // from the Part 1 calibration
 const uint32_t LINK_DELAY_MS = 10;
+const uint32_t RUN_MS = 1000;
+uint32_t runEndUs;
 const int LED_PIN = 8;               // status indicator
 
 struct Message { uint32_t id; bool urgent; uint32_t eventUs; };
@@ -56,7 +58,8 @@ JobRecord jobLog[MAX_JOBS];
 volatile int jobCount = 0;
 volatile uint32_t released[NUM_TASKS] = {0};
 
-void markReleased(uint8_t task) {
+void markReleased(uint8_t task, uint32_t release) {
+  if (release >= runEndUs) return;
   portENTER_CRITICAL(&logMux);
   released[task]++;
   portEXIT_CRITICAL(&logMux);
@@ -64,6 +67,7 @@ void markReleased(uint8_t task) {
 
 void logJob(uint8_t task, uint32_t job, uint32_t release,
             uint32_t start, uint32_t finish, uint32_t deadline) {
+  if (release >= runEndUs) return;
   portENTER_CRITICAL(&logMux);
   if (jobCount < MAX_JOBS) {
     jobLog[jobCount++] = {task, job, release, start, finish, deadline};
@@ -132,7 +136,7 @@ void SystemMonitorTask(void *p) {
   uint32_t job = 1;
   for (;;) {
     uint32_t release = tickToUs(wake);
-    markReleased(T_MONITOR);
+    markReleased(T_MONITOR, release);
     uint32_t start = micros();
 
     busyWork(msToIter(30.0));
@@ -141,6 +145,44 @@ void SystemMonitorTask(void *p) {
     uint32_t finish = micros();
     logJob(T_MONITOR, job++, release, start, finish, 100000);
     vTaskDelayUntil(&wake, period);
+  }
+}
+
+void printReport() {
+  uint32_t t0 = tickToUs(startTick);
+  uint32_t logged[NUM_TASKS] = {0};
+  uint32_t misses[NUM_TASKS] = {0};
+  uint32_t maxResp[NUM_TASKS] = {0};
+
+  Serial.println("task,job,release_ms,start_ms,finish_ms,start_delay_ms,response_ms,deadline_ms,result");
+  for (int i = 0; i < jobCount; i++) {
+    JobRecord &j = jobLog[i];
+    uint32_t startDelay = j.start - j.release;
+    uint32_t response = j.finish - j.release;
+    bool hasDeadline = j.deadline > 0;
+    bool met = !hasDeadline || response <= j.deadline;
+
+    logged[j.task]++;
+    if (!met) misses[j.task]++;
+    if (response > maxResp[j.task]) maxResp[j.task] = response;
+
+    Serial.printf("%s,%lu,%.3f,%.3f,%.3f,%.3f,%.3f,%.1f,%s\n",
+                  taskNames[j.task], (unsigned long)j.job,
+                  (j.release - t0) / 1000.0, (j.start - t0) / 1000.0,
+                  (j.finish - t0) / 1000.0, startDelay / 1000.0,
+                  response / 1000.0, j.deadline / 1000.0,
+                  !hasDeadline ? "-" : (met ? "MET" : "MISS"));
+  }
+
+  Serial.println("--- summary ---");
+  Serial.printf("run window %lu ms, tick rate %d Hz\n",
+                (unsigned long)RUN_MS, (int)configTICK_RATE_HZ);
+  for (int t = 0; t < NUM_TASKS; t++) {
+    if (released[t] == 0) continue;
+    uint32_t unfinished = released[t] - logged[t];
+    Serial.printf("%s: released %lu, completed %lu, max response %.3f ms, misses %lu\n",
+                  taskNames[t], (unsigned long)released[t], (unsigned long)logged[t],
+                  maxResp[t] / 1000.0, (unsigned long)(misses[t] + unfinished));
   }
 }
 
@@ -159,6 +201,7 @@ void setup() {
   receiverQueue = xQueueCreate(10, sizeof(Message));
   syncClocks();
   startTick = baseTick + pdMS_TO_TICKS(100);
+  runEndUs = tickToUs(startTick) + RUN_MS * 1000;
 
   vTaskDelay(pdMS_TO_TICKS(5));
   uint32_t nowUs = micros();
@@ -174,23 +217,7 @@ void setup() {
 }
 
 void loop() {
-  delay(600);                // let the system run for about 0.5 s
-  int n = logCount;
-  for (int i = 0; i < n; i++) {
-    Serial.printf("%8.3f ms  %-17s #%lu\n",
-                  (logBuf[i].us - logBuf[0].us) / 1000.0,
-                  logBuf[i].what, (unsigned long)logBuf[i].id);
-  }
-  
-  Serial.println("--- job records ---");
-  uint32_t t0 = tickToUs(startTick);
-  for (int i = 0; i < jobCount; i++) {
-    JobRecord &j = jobLog[i];
-    Serial.printf("%s #%lu  release %.3f  start %.3f  finish %.3f ms\n",
-                  taskNames[j.task], (unsigned long)j.job,
-                  (j.release - t0) / 1000.0,
-                  (j.start   - t0) / 1000.0,
-                  (j.finish  - t0) / 1000.0);
-  }
+  vTaskDelay(startTick + pdMS_TO_TICKS(RUN_MS + 200) - xTaskGetTickCount());
+  printReport();
   vTaskDelete(NULL);
 }
