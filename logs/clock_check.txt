@@ -1,0 +1,9 @@
+Clock sync check (Part 2 No. 4)
+Sketch: part2_timing.ino
+Board: Wokwi ESP32-C3, Arduino template
+Date: 2026-12-25
+
+1 ms busy loop = 1003 us, tick rate = 1000 Hz
+clock check: micros=685684, from ticks=685671, diff=13 us
+
+Conversion: time_us = baseUs + (tick - baseTick) * 1000
