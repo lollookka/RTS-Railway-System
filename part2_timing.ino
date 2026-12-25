@@ -39,6 +39,38 @@ void logEvent(const char *what, uint32_t id) {
   portEXIT_CRITICAL(&logMux);
 }
 
+enum TaskId { T_GATE, T_LINK, T_SENSOR, T_MONITOR, NUM_TASKS };
+const char* taskNames[NUM_TASKS] = {"Gate", "Link", "Sensor", "Monitor"};
+
+struct JobRecord {
+  uint8_t  task;
+  uint32_t job;
+  uint32_t release;
+  uint32_t start;
+  uint32_t finish;
+  uint32_t deadline;
+};
+
+const int MAX_JOBS = 500;
+JobRecord jobLog[MAX_JOBS];
+volatile int jobCount = 0;
+volatile uint32_t released[NUM_TASKS] = {0};
+
+void markReleased(uint8_t task) {
+  portENTER_CRITICAL(&logMux);
+  released[task]++;
+  portEXIT_CRITICAL(&logMux);
+}
+
+void logJob(uint8_t task, uint32_t job, uint32_t release,
+            uint32_t start, uint32_t finish, uint32_t deadline) {
+  portENTER_CRITICAL(&logMux);
+  if (jobCount < MAX_JOBS) {
+    jobLog[jobCount++] = {task, job, release, start, finish, deadline};
+  }
+  portEXIT_CRITICAL(&logMux);
+}
+
 // CPU load: keeps the CPU busy (unlike vTaskDelay, which blocks)
 void busyWork(uint32_t iterations) {
   for (volatile uint32_t i = 0; i < iterations; i++) {}
@@ -96,13 +128,18 @@ void TrackSensorTask(void *p) {
 void SystemMonitorTask(void *p) {
   const TickType_t period = pdMS_TO_TICKS(100);
   TickType_t wake = startTick;
-  vTaskDelay(wake - xTaskGetTickCount());   // wait for first release
+  vTaskDelay(wake - xTaskGetTickCount());
   uint32_t job = 1;
   for (;;) {
-    logEvent("Monitor start", job);
+    uint32_t release = tickToUs(wake);
+    markReleased(T_MONITOR);
+    uint32_t start = micros();
+
     busyWork(msToIter(30.0));
     digitalWrite(LED_PIN, !digitalRead(LED_PIN));
-    logEvent("Monitor finish", job++);
+
+    uint32_t finish = micros();
+    logJob(T_MONITOR, job++, release, start, finish, 100000);
     vTaskDelayUntil(&wake, period);
   }
 }
@@ -143,6 +180,17 @@ void loop() {
     Serial.printf("%8.3f ms  %-17s #%lu\n",
                   (logBuf[i].us - logBuf[0].us) / 1000.0,
                   logBuf[i].what, (unsigned long)logBuf[i].id);
+  }
+  
+  Serial.println("--- job records ---");
+  uint32_t t0 = tickToUs(startTick);
+  for (int i = 0; i < jobCount; i++) {
+    JobRecord &j = jobLog[i];
+    Serial.printf("%s #%lu  release %.3f  start %.3f  finish %.3f ms\n",
+                  taskNames[j.task], (unsigned long)j.job,
+                  (j.release - t0) / 1000.0,
+                  (j.start   - t0) / 1000.0,
+                  (j.finish  - t0) / 1000.0);
   }
   vTaskDelete(NULL);
 }
