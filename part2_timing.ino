@@ -41,8 +41,9 @@ void logEvent(const char *what, uint32_t id) {
   portEXIT_CRITICAL(&logMux);
 }
 
-enum TaskId { T_GATE, T_LINK, T_SENSOR, T_MONITOR, NUM_TASKS };
-const char* taskNames[NUM_TASKS] = {"Gate", "Link", "Sensor", "Monitor"};
+enum TaskId { T_GATE_URGENT, T_GATE_ROUTINE, T_LINK, T_SENSOR, T_MONITOR, NUM_TASKS };
+const char* taskNames[NUM_TASKS] = {"GateUrgent", "GateRoutine", "Link", "Sensor", "Monitor"};
+const bool taskHasDeadline[NUM_TASKS] = {true, false, false, true, true};
 
 struct JobRecord {
   uint8_t  task;
@@ -86,9 +87,16 @@ void GateControlTask(void *p) {
   Message m;
   for (;;) {
     xQueueReceive(receiverQueue, &m, portMAX_DELAY);
-    logEvent("Gate start", m.id);
-    busyWork(msToIter(2.0));   // 2.0 + logging, about 2.1 ms
-    logEvent(m.urgent ? "Gate CLOSING" : "Gate status done", m.id);
+    uint32_t start = micros();
+
+    busyWork(msToIter(2.0));
+
+    uint32_t finish = micros();
+    if (m.urgent) {
+      logJob(T_GATE_URGENT, m.id, m.eventUs, start, finish, 50000);
+    } else {
+      logJob(T_GATE_ROUTINE, m.id, m.eventUs, start, finish, 0);
+    }
   }
 }
 
@@ -97,9 +105,13 @@ void CommLinkTask(void *p) {
   Message m;
   for (;;) {
     xQueueReceive(senderQueue, &m, portMAX_DELAY);
-    logEvent("Link start", m.id);
-    busyWork(msToIter(1.0));   // about 1.1 ms with overhead
+    uint32_t start = micros();
+
+    busyWork(msToIter(1.0));
     vTaskDelay(pdMS_TO_TICKS(LINK_DELAY_MS));
+
+    uint32_t finish = micros();
+    logJob(T_LINK, m.id, m.eventUs, start, finish, 0);
     xQueueSend(receiverQueue, &m, portMAX_DELAY);
   }
 }
@@ -117,10 +129,14 @@ void TrackSensorTask(void *p) {
     uint32_t start = micros();
 
     Message routine = { nextMsgId++, false, (uint32_t)micros() };
+    markReleased(T_LINK, routine.eventUs);
+    markReleased(T_GATE_ROUTINE, routine.eventUs);
     xQueueSend(senderQueue, &routine, 0);
 
     busyWork(msToIter(2.0));
     Message alert = { nextMsgId++, true, (uint32_t)micros() };
+    markReleased(T_LINK, alert.eventUs);
+    markReleased(T_GATE_URGENT, alert.eventUs);
     xQueueSend(senderQueue, &alert, 0);
 
     busyWork(msToIter(3.0));
@@ -184,7 +200,8 @@ void printReport() {
     uint32_t unfinished = released[t] - logged[t];
     Serial.printf("%s: released %lu, completed %lu, max response %.3f ms, misses %lu\n",
                   taskNames[t], (unsigned long)released[t], (unsigned long)logged[t],
-                  maxResp[t] / 1000.0, (unsigned long)(misses[t] + unfinished));
+                  maxResp[t] / 1000.0,
+                  (unsigned long)(misses[t] + (taskHasDeadline[t] ? unfinished : 0)));
   }
 }
 
