@@ -108,22 +108,24 @@ void CommLinkTask(void *p) {
 void TrackSensorTask(void *p) {
   const TickType_t period = pdMS_TO_TICKS(50);
   TickType_t wake = startTick + pdMS_TO_TICKS(2);
-  vTaskDelay(wake - xTaskGetTickCount());   // wait for first release
-  uint32_t nextId = 1;
+  vTaskDelay(wake - xTaskGetTickCount());
+  uint32_t job = 1;
+  uint32_t nextMsgId = 1;
   for (;;) {
-    logEvent("Track start", nextId);
+    uint32_t release = tickToUs(wake);
+    markReleased(T_SENSOR, release);
+    uint32_t start = micros();
 
-    Message routine = { nextId++, false, (uint32_t)micros() };
-    logEvent("Routine sent", routine.id);
+    Message routine = { nextMsgId++, false, (uint32_t)micros() };
     xQueueSend(senderQueue, &routine, 0);
 
     busyWork(msToIter(2.0));
-    Message alert = { nextId++, true, (uint32_t)micros() };
-    logEvent("URGENT sent", alert.id);
+    Message alert = { nextMsgId++, true, (uint32_t)micros() };
     xQueueSend(senderQueue, &alert, 0);
 
     busyWork(msToIter(3.0));
-    logEvent("Track finish", routine.id);
+    uint32_t finish = micros();
+    logJob(T_SENSOR, job++, release, start, finish, 50000);
     vTaskDelayUntil(&wake, period);
   }
 }
