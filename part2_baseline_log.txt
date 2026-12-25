@@ -1,0 +1,121 @@
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd6100,len:0x420
+load:0x403ce000,len:0x90c
+load:0x403d0000,len:0x2370
+entry 0x403ce000
+1 ms busy loop = 1003 us, tick rate = 1000 Hz
+   0.000 ms  Monitor start     #1
+   2.000 ms  Track start       #1
+   2.012 ms  Routine sent      #1
+   2.070 ms  Link start        #1
+   5.123 ms  URGENT sent       #2
+   8.140 ms  Track finish      #1
+  13.050 ms  Gate start        #1
+  15.057 ms  Gate status done  #1
+  15.143 ms  Link start        #2
+  26.050 ms  Gate start        #2
+  28.057 ms  Gate CLOSING      #2
+  41.619 ms  Monitor finish    #1
+  52.000 ms  Track start       #3
+  52.012 ms  Routine sent      #3
+  52.070 ms  Link start        #3
+  55.123 ms  URGENT sent       #4
+  58.139 ms  Track finish      #3
+  63.050 ms  Gate start        #3
+  65.057 ms  Gate status done  #3
+  65.142 ms  Link start        #4
+  76.050 ms  Gate start        #4
+  78.057 ms  Gate CLOSING      #4
+ 100.000 ms  Monitor start     #2
+ 102.000 ms  Track start       #5
+ 102.012 ms  Routine sent      #5
+ 102.070 ms  Link start        #5
+ 105.123 ms  URGENT sent       #6
+ 108.139 ms  Track finish      #5
+ 113.050 ms  Gate start        #5
+ 115.057 ms  Gate status done  #5
+ 115.142 ms  Link start        #6
+ 126.050 ms  Gate start        #6
+ 128.057 ms  Gate CLOSING      #6
+ 141.619 ms  Monitor finish    #2
+ 152.000 ms  Track start       #7
+ 152.012 ms  Routine sent      #7
+ 152.070 ms  Link start        #7
+ 155.123 ms  URGENT sent       #8
+ 158.139 ms  Track finish      #7
+ 163.050 ms  Gate start        #7
+ 165.057 ms  Gate status done  #7
+ 165.142 ms  Link start        #8
+ 176.050 ms  Gate start        #8
+ 178.057 ms  Gate CLOSING      #8
+ 200.000 ms  Monitor start     #3
+ 202.000 ms  Track start       #9
+ 202.012 ms  Routine sent      #9
+ 202.070 ms  Link start        #9
+ 205.123 ms  URGENT sent       #10
+ 208.139 ms  Track finish      #9
+ 213.050 ms  Gate start        #9
+ 215.057 ms  Gate status done  #9
+ 215.142 ms  Link start        #10
+ 226.050 ms  Gate start        #10
+ 228.057 ms  Gate CLOSING      #10
+ 241.619 ms  Monitor finish    #3
+ 252.000 ms  Track start       #11
+ 252.012 ms  Routine sent      #11
+ 252.070 ms  Link start        #11
+ 255.123 ms  URGENT sent       #12
+ 258.139 ms  Track finish      #11
+ 263.050 ms  Gate start        #11
+ 265.057 ms  Gate status done  #11
+ 265.143 ms  Link start        #12
+ 276.050 ms  Gate start        #12
+ 278.057 ms  Gate CLOSING      #12
+ 300.000 ms  Monitor start     #4
+ 302.000 ms  Track start       #13
+ 302.012 ms  Routine sent      #13
+ 302.070 ms  Link start        #13
+ 305.123 ms  URGENT sent       #14
+ 308.139 ms  Track finish      #13
+ 313.050 ms  Gate start        #13
+ 315.057 ms  Gate status done  #13
+ 315.142 ms  Link start        #14
+ 326.050 ms  Gate start        #14
+ 328.057 ms  Gate CLOSING      #14
+ 341.619 ms  Monitor finish    #4
+ 352.000 ms  Track start       #15
+ 352.012 ms  Routine sent      #15
+ 352.070 ms  Link start        #15
+ 355.123 ms  URGENT sent       #16
+ 358.139 ms  Track finish      #15
+ 363.050 ms  Gate start        #15
+ 365.057 ms  Gate status done  #15
+ 365.142 ms  Link start        #16
+ 376.050 ms  Gate start        #16
+ 378.057 ms  Gate CLOSING      #16
+ 400.000 ms  Monitor start     #5
+ 402.000 ms  Track start       #17
+ 402.012 ms  Routine sent      #17
+ 402.070 ms  Link start        #17
+ 405.123 ms  URGENT sent       #18
+ 408.139 ms  Track finish      #17
+ 413.050 ms  Gate start        #17
+ 415.057 ms  Gate status done  #17
+ 415.142 ms  Link start        #18
+ 426.050 ms  Gate start        #18
+ 428.057 ms  Gate CLOSING      #18
+ 441.619 ms  Monitor finish    #5
+ 452.000 ms  Track start       #19
+ 452.012 ms  Routine sent      #19
+ 452.070 ms  Link start        #19
+ 455.123 ms  URGENT sent       #20
+ 458.139 ms  Track finish      #19
+ 463.050 ms  Gate start        #19
+ 465.057 ms  Gate status done  #19
+ 465.142 ms  Link start        #20
+ 476.050 ms  Gate start        #20
+ 478.057 ms  Gate CLOSING      #20
+ 500.000 ms  Monitor start     #6
