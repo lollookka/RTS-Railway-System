@@ -1,5 +1,11 @@
 # WIF3008 Part 3 | Railway crossing
 
+[Run Part 3 in Wokwi](https://wokwi.com/projects/484388732163400705)
+
+Press Start once to run all four tests. The Serial Monitor displays the results for each workload and policy, ending with `END PART 3`.
+
+## Rebuild from source
+
 Standalone ESP32-C3 Arduino / FreeRTOS experiment for Member 3. No external libraries.
 Use the ESP32-C3 Arduino template in Wokwi. Paste the standalone wokwi/sketch.ino
 into the editor and replace diagram.json with wokwi/diagram.json. Press Run once.
