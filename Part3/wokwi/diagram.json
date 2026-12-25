@@ -1,0 +1,15 @@
+{
+  "version": 1, "author": "WIF3008", "editor": "wokwi",
+  "parts": [
+    {"type":"board-esp32-c3-devkitm-1","id":"esp","top":0,"left":0,"attrs":{}},
+    {"type":"wokwi-led","id":"gate","top":-45,"left":-125,"attrs":{"color":"red","label":"Close gate"}},
+    {"type":"wokwi-resistor","id":"r","top":55,"left":-155,"attrs":{"value":"330"}}
+  ],
+  "connections": [
+    ["esp:TX","$serialMonitor:RX","",[]],
+    ["esp:RX","$serialMonitor:TX","",[]],
+    ["esp:4","r:2","green",[]],
+    ["r:1","gate:A","green",[]],
+    ["gate:C","esp:GND.1","black",[]]
+  ]
+}
