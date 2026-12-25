@@ -6,12 +6,42 @@
 
 static_assert(configTICK_RATE_HZ == 1000, "Use ESP32 Arduino with a 1 ms tick");
 constexpr int gatePin = 4; // HIGH commands simulated gate closure
-QueueHandle_t senderQ, receiverQ;
+const uint32_t ITER_PER_MS = 2575;   // from the Part 1 calibration
+const uint32_t LINK_DELAY_MS = 10;
+const int LED_PIN = 8;               // status indicator
+
+QueueHandle_t senderQueue, receiverQueue;
+TickType_t startTick;
+
+// ---- Small RAM log, printed later so Serial does not disturb timing ----
+struct LogEntry { uint32_t us; const char *what; uint32_t id; };
+const int LOG_SIZE = 200;
+LogEntry logBuf[LOG_SIZE];
+volatile int logCount = 0;
+portMUX_TYPE logMux = portMUX_INITIALIZER_UNLOCKED;
+
+void logEvent(const char *what, uint32_t id) {
+  portENTER_CRITICAL(&logMux);
+  if (logCount < LOG_SIZE) {
+    logBuf[logCount] = { (uint32_t)micros(), what, id };
+    logCount++;
+  }
+  portEXIT_CRITICAL(&logMux);
+}
+
+// CPU load: keeps the CPU busy (unlike vTaskDelay, which blocks)
+void busyWork(uint32_t iterations) {
+  for (volatile uint32_t i = 0; i < iterations; i++) {}
+}
+uint32_t msToIter(float ms) { return (uint32_t)(ms * ITER_PER_MS); }
+
+Timing timing[6];
 TaskHandle_t controller, sensor;
 const Workload *work;
 bool urgentFirst, contention;
 uint32_t epoch;
-int baseId, delivered;
+uint32_t baseId;
+int delivered;
 Message sent[6], trace[6];
 
 void requireOK(bool ok) {
@@ -29,9 +59,10 @@ void TrackSensorTask(void *) {
       Message m = {};
       m.id = baseId+i+1;
       m.urgent = e.urgent;
-      m.generated = micros();
+      m.eventUs = micros();
       sent[i] = m;
-      requireOK(xQueueSendToBack(senderQ, &m, 0)==pdPASS);
+      logEvent(m.urgent ? "URGENT sent" : "Routine sent", m.id);
+      requireOK(xQueueSendToBack(senderQueue, &m, 0)==pdPASS);
     }
     xTaskNotifyGive(controller); // generation finished
   }
@@ -42,41 +73,52 @@ void CommLinkTask(void *) {
   for (;;) {
     Message m;
     if (!waiting.count) {
-      requireOK(xQueueReceive(senderQ,&m,portMAX_DELAY)==pdPASS);
+      requireOK(xQueueReceive(senderQueue,&m,portMAX_DELAY)==pdPASS);
       waiting.items[waiting.count++] = m;
     }
     // On this single core the lower-priority producer cannot run during selection.
-    while (waiting.count<6 && xQueueReceive(senderQ,&m,0)==pdPASS)
+    while (waiting.count<6 && xQueueReceive(senderQueue,&m,0)==pdPASS)
       waiting.items[waiting.count++] = m;
     contention |= waiting.contested();
     m = waiting.take(urgentFirst);
-    m.selected = micros();
-    delayMicroseconds(1100); // nominal link CPU work
-    m.txStart = micros();
-    vTaskDelay(pdMS_TO_TICKS(10)); // non-preemptive message service, CPU available
-    m.txEnd = micros();
-    requireOK(xQueueSendToBack(receiverQ,&m,0)==pdPASS);
+    Timing &t=timing[m.id-baseId-1];
+    t.selected = micros();
+    logEvent("Link start", m.id);
+    busyWork(msToIter(1.0)); // nominal link CPU work
+    t.txStart = micros();
+    vTaskDelay(pdMS_TO_TICKS(LINK_DELAY_MS)); // non-preemptive message service, CPU available
+    t.txEnd = micros();
+    requireOK(xQueueSendToBack(receiverQueue,&m,0)==pdPASS);
   }
 }
 
 void GateControlTask(void *) {
   Message m;
   for (;;) {
-    requireOK(xQueueReceive(receiverQ,&m,portMAX_DELAY)==pdPASS);
-    m.received = micros();
-    delayMicroseconds(2100); // same processing for either class
+    requireOK(xQueueReceive(receiverQueue,&m,portMAX_DELAY)==pdPASS);
+    Timing &t=timing[m.id-baseId-1];
+    t.received = micros();
+    logEvent("Gate start", m.id);
+    busyWork(msToIter(2.0)); // same processing for either class
     if (m.urgent) digitalWrite(gatePin,HIGH);
-    m.completed = micros();
+    t.completed = micros();
+    logEvent(m.urgent ? "Gate CLOSING" : "Gate status done", m.id);
     trace[delivered++] = m;
     if (delivered==work->count) xTaskNotifyGive(controller);
   }
 }
 
-void SystemMonitorTask(void *) {
-  TickType_t wake = xTaskGetTickCount();
+void SystemMonitorTask(void *p) {
+  const TickType_t period = pdMS_TO_TICKS(100);
+  TickType_t wake = startTick;
+  vTaskDelay(wake - xTaskGetTickCount());   // wait for first release
+  uint32_t job = 1;
   for (;;) {
-    for (volatile int i=0; i<77250; ++i) {}
-    vTaskDelayUntil(&wake,pdMS_TO_TICKS(100));
+    logEvent("Monitor start", job);
+    busyWork(msToIter(30.0));
+    digitalWrite(LED_PIN, !digitalRead(LED_PIN));
+    logEvent("Monitor finish", job++);
+    vTaskDelayUntil(&wake, period);
   }
 }
 
@@ -88,21 +130,22 @@ void reportRun() {
   bool seen[6]={};
   for (int i=0; i<delivered; ++i) {
     const Message &m=trace[i];
-    int index=m.id-baseId-1;
+    int index=int(m.id-baseId)-1;
     requireOK(index>=0 && index<work->count && !seen[index]);
     seen[index]=true;
-    bool late=missed(m,true);
+    const Timing &t=timing[index];
+    bool late=missed(m,true,t.completed);
     misses+=late;
-    Serial.printf("%d,%d,%c,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%s\n",
-      i+1,m.id,m.urgent?'U':'R',(unsigned long)work->events[index].offsetUs,
-      (unsigned long)(m.generated-epoch),(unsigned long)(m.selected-epoch),
-      (unsigned long)(m.txStart-epoch),(unsigned long)(m.txEnd-epoch),
-      (unsigned long)(m.received-epoch),(unsigned long)(m.completed-epoch),
-      (unsigned long)(m.completed-m.generated),m.urgent?(late?"MISS":"MET"):"NA");
+    Serial.printf("%d,%lu,%c,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%s\n",
+      i+1,(unsigned long)m.id,m.urgent?'U':'R',(unsigned long)work->events[index].offsetUs,
+      (unsigned long)(m.eventUs-epoch),(unsigned long)(t.selected-epoch),
+      (unsigned long)(t.txStart-epoch),(unsigned long)(t.txEnd-epoch),
+      (unsigned long)(t.received-epoch),(unsigned long)(t.completed-epoch),
+      (unsigned long)(t.completed-m.eventUs),m.urgent?(late?"MISS":"MET"):"NA");
   }
   for (int i=0; i<work->count; ++i) if (!seen[i]) {
     misses+=missed(sent[i],false);
-    Serial.printf("INCOMPLETE id=%d event_us=%lu\n",sent[i].id,(unsigned long)(sent[i].generated-epoch));
+    Serial.printf("INCOMPLETE id=%lu event_us=%lu\n",(unsigned long)sent[i].id,(unsigned long)(sent[i].eventUs-epoch));
   }
   Serial.printf("urgent_misses=%d valid=%d\n\n",misses,contention && delivered==work->count);
   Serial.flush();
@@ -110,16 +153,26 @@ void reportRun() {
 
 void setup() {
   Serial.begin(115200);
-  delay(1000);
+  delay(500);
+  pinMode(LED_PIN, OUTPUT);
+
+  // Calibration check: should print close to 1000 us
+  uint32_t t = micros();
+  busyWork(ITER_PER_MS);
+  Serial.printf("1 ms busy loop = %lu us, tick rate = %d Hz\n",
+                (unsigned long)(micros() - t), (int)configTICK_RATE_HZ);
   pinMode(gatePin,OUTPUT);
   controller=xTaskGetCurrentTaskHandle();
-  senderQ=xQueueCreate(6,sizeof(Message));
-  receiverQ=xQueueCreate(6,sizeof(Message));
-  requireOK(senderQ && receiverQ);
+  senderQueue=xQueueCreate(10,sizeof(Message));
+  receiverQueue=xQueueCreate(10,sizeof(Message));
+  requireOK(senderQueue && receiverQueue);
+  startTick=xTaskGetTickCount()+pdMS_TO_TICKS(100);
   requireOK(xTaskCreate(GateControlTask,"GateControlTask",4096,nullptr,4,nullptr)==pdPASS);
   requireOK(xTaskCreate(CommLinkTask,"CommLinkTask",4096,nullptr,3,nullptr)==pdPASS);
   requireOK(xTaskCreate(TrackSensorTask,"TrackSensorTask",4096,nullptr,2,&sensor)==pdPASS);
-  requireOK(xTaskCreate(SystemMonitorTask,"SystemMonitorTask",3072,nullptr,1,nullptr)==pdPASS);
+  requireOK(xTaskCreate(SystemMonitorTask,"SystemMonitorTask",4096,nullptr,1,nullptr)==pdPASS);
+  TickType_t release=startTick-pdMS_TO_TICKS(100);
+  TickType_t interval=pdMS_TO_TICKS(102);
   for (const Workload &w : cases) {
     work=&w;
     for (int policy=0; policy<2; ++policy) {
@@ -127,15 +180,22 @@ void setup() {
       urgentFirst=policy;
       delivered=0;
       contention=false;
+      vTaskDelayUntil(&release,interval);
       xTaskNotifyGive(sensor);
       requireOK(ulTaskNotifyTake(pdFALSE,pdMS_TO_TICKS(500))>0);
       bool done=ulTaskNotifyTake(pdFALSE,pdMS_TO_TICKS(500))>0;
       reportRun();
       if (!done) { Serial.println("TIMEOUT: reset before retry"); return; }
       baseId+=w.count;
-      delay(150);
+      // Align each burst 2 ms after a monitor release.
+      interval = pdMS_TO_TICKS(300);
     }
   }
+  // Preserve the baseline event trace separately from the response table.
+  int n=logCount;
+  for (int i=0; i<n; ++i)
+    Serial.printf("%8.3f ms  %-17s #%lu\n", (logBuf[i].us-logBuf[0].us)/1000.0,
+                  logBuf[i].what, (unsigned long)logBuf[i].id);
   Serial.println("END PART 3");
 }
 

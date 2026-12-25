@@ -13,18 +13,18 @@ int main() {
         Message m={};
         m.id=next+1;
         m.urgent=w.events[next].urgent;
-        m.generated=w.events[next++].offsetUs;
+        m.eventUs=w.events[next++].offsetUs;
         p.items[p.count++]=m;
       }
       assert(p.count);
       if (i==1) assert(p.contested() && p.count==w.count-1);
       Message m=p.take(policy);
-      int expected=(!policy || !i)?i+1:(i==1?w.count:i);
+      unsigned expected=(!policy || !i)?i+1:(i==1?w.count:i);
       assert(m.id==expected);
-      printf(" %d",m.id);
+      printf(" %u",m.id);
       now+=11100;
-      m.completed=now+2100;
-      assert(missed(m,true)==(m.urgent && !policy && w.count==6));
+      unsigned completed=now+2100;
+      assert(missed(m,true,completed)==(m.urgent && !policy && w.count==6));
     }
     puts("");
   }
@@ -35,15 +35,15 @@ int main() {
     m.urgent=i%2==0;
     p.items[p.count++]=m;
   }
-  int order[]={2,4,1,3};
-  for(int id:order) assert(p.take(true).id==id);
+  unsigned order[]={2,4,1,3};
+  for(unsigned id:order) assert(p.take(true).id==id);
   Message m={};
   m.urgent=true;
-  m.generated=100;
-  m.completed=50100;
-  assert(!missed(m,true) && missed(m,false));
-  ++m.completed;
-  assert(missed(m,true));
+  m.eventUs=100;
+  unsigned completed=50100;
+  assert(!missed(m,true,completed) && missed(m,false));
+  ++completed;
+  assert(missed(m,true,completed));
   m.urgent=false;
   assert(!missed(m,false));
 }

@@ -8,11 +8,9 @@ constexpr Workload cases[] = {
   {"backlog", 6, {{0,false},{2000,false},{3000,false},{4000,false},{5000,false},{6000,true}}}
 };
 constexpr uint32_t deadlineUs = 50000;
-struct Message {
-  int id;
-  bool urgent;
-  uint32_t generated, selected, txStart, txEnd, received, completed;
-};
+struct Message { uint32_t id; bool urgent; uint32_t eventUs; };
+
+struct Timing { uint32_t selected, txStart, txEnd, received, completed; };
 
 // Only CommLinkTask owns this buffer. Stable removal preserves both class orders.
 struct Pending {
@@ -34,6 +32,6 @@ struct Pending {
     return result;
   }
 };
-inline bool missed(const Message &m, bool complete) {
-  return m.urgent && (!complete || m.completed-m.generated > deadlineUs);
+inline bool missed(const Message &m, bool complete, uint32_t completionUs=0) {
+  return m.urgent && (!complete || completionUs-m.eventUs > deadlineUs);
 }

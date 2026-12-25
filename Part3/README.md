@@ -6,7 +6,7 @@ Press Start once to run all four tests. The Serial Monitor displays the results 
 
 ## Rebuild from source
 
-Standalone ESP32-C3 Arduino / FreeRTOS experiment for Member 3. No external libraries.
+Based on Part 2.1 commit 0cfbc1c. The ESP32-C3 runs Arduino and FreeRTOS. No external libraries.
 Use the ESP32-C3 Arduino template in Wokwi. Paste the standalone wokwi/sketch.ino
 into the editor and replace diagram.json with wokwi/diagram.json. Press Run once.
 Alternatively, use Part3.ino and Policy.h together instead of the standalone sketch.
@@ -21,13 +21,14 @@ sender queue into a private ordered buffer when available. It removes either
 the oldest message or the oldest urgent message if present. No transmission
 can be interrupted by a later arrival. GateControlTask (4) consumes the FIFO
 receiver queue and commands closure on GPIO 4 only for urgent messages.
-The LED is reset between runs. Both queues hold six messages each.
-SystemMonitorTask (1) runs a background loop every 100 ms. Its loop duration
-is uncalibrated. Link and gate use nominal busy waits of 1100 and 2100 us,
-not the Part 2 iteration benchmarks. Link delay is ten 1 ms ticks, so inspect
-tx_end_us minus tx_start_us for the actual wait.
+The LED is reset between runs. Both queues hold ten messages each.
+The baseline Message fields are id, urgent and eventUs. Per-message timings
+are stored separately. The calibrated busyWork loop uses 2575 iterations/ms
+for link (1 ms), gate (2 ms) and monitor (30 ms every 100 ms, GPIO 8).
+Each burst starts two ticks after a monitor release, 300 ms apart.
+The link blocks for ten ticks. The first line of the log shows calibration.
 
-## Predictions only
+## Expected delivery order
 
 | Input (ms) | FIFO | Urgent-first |
 |---|---|---|
@@ -35,9 +36,21 @@ tx_end_us minus tx_start_us for the actual wait.
 | R0, R2, R3, R4, R5, U6 | 7 8 9 10 11 12 | 13 18 14 15 16 17 |
 
 Numbers are global message IDs in delivery order. In the second case one
-routine is in service and four more wait. Ignoring jitter, FIFO urgent response
-is 6 × 11.1 + 2.1 − 6 = 62.7 ms. Urgent-first gives 2 × 11.1 + 2.1 − 6 =
-18.3 ms. The four waiting routine messages each incur one extra service time.
+routine is in service and four more wait. The higher-priority gate task runs before the next link selection.
+
+## Wokwi measurements after alignment
+
+Use [run 02](logs/wokwi-run-02.txt) for Part 3.4. Run 01 is historical
+and used the earlier standalone implementation. The response table uses
+microseconds relative to each burst. The baseline event log uses milliseconds
+relative to the first monitor start. Logging adds a few microseconds.
+
+| Workload | FIFO | Urgent-first | Urgent misses (FIFO / urgent-first) |
+|---|---:|---:|---:|
+| Minimum | 35.024 ms | 22.024 ms | 0 / 0 |
+| Backlog | 72.025 ms | 20.024 ms | 1 / 0 |
+
+The four waiting routine messages each took about 13 ms longer under urgent-first.
 
 ## Member 1 handover
 
@@ -60,11 +73,3 @@ Regenerate the standalone file after edits using the following command from Part
 
     sed '/^#include "Policy.h"/r Policy.h
     /^#include "Policy.h"/d' Part3.ino | grep -v '^#pragma once' > wokwi/sketch.ino
-
-## Wokwi run 01
-
-See logs/wokwi-run-01.txt for the application output. Urgent responses in
-run order were 35.120, 22.117, 72.115 and 20.119 ms. Only backlog FIFO missed.
-The ideal estimates above omit the higher-priority gate task running before
-the next selection. For example, message 7 finished transmission at 10.952 ms,
-gate processing finished at 13.117 ms and message 8 was selected at 13.295 ms.
