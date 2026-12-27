@@ -4,7 +4,9 @@ Member 1 captured [one Wokwi session](../Part3/logs/member1-run-01.txt) covering
 
 We measured end-to-end response from message generation to completion of gate processing using `complete_us − event_us`. For an urgent alert, the completion timestamp immediately follows the GPIO 4 command to start closing the gate. Physical gate travel is outside this interval. A missing urgent completion or a response above 50,000 µs counts as a miss. Routine messages have no assigned deadline.
 
-All four tests reported contention and complete delivery. Actual releases were 4–8 µs later than planned. Each alert arrived during the first routine transmission. At the next selection, one routine message was waiting in the minimum case and four were waiting in the backlog case.
+The sender and receiver used the same ESP32-C3 `micros()` clock. We matched timestamps by ID. Within each workload, both policies used the same release schedule, message types, ten-tick transmission delay and receiver code. All four tests reported contention and complete delivery. Actual releases were 4–8 µs later than planned.
+
+**Prediction and trace check.** Each alert arrives during the first routine transmission. Once it finishes, FIFO should select the oldest waiting routine update and urgent-first should select the alert. The minimum trace confirms this at the second selection (ID 2 at 13.140 ms and ID 6 at 13.138 ms, relative to each burst). With four routines waiting, the backlog trace likewise shows ID 8 at 13.181 ms and ID 18 at 13.173 ms.
 
 | Workload | Policy | Delivery order by ID (U marks the alert) | Urgent response (ms) | Urgent misses |
 |---|---|---|---:|---:|
