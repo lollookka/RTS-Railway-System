@@ -1,0 +1,35 @@
+case=minimum policy=FIFO contention=1 delivered=3
+order,id,type,planned_us,event_us,select_us,tx_start_us,tx_end_us,receive_us,complete_us,response_us,deadline
+1,1,R,0,11,90,1198,10956,11013,13121,13110,NA
+2,2,R,2000,2007,13244,14353,23956,24013,26121,24114,NA
+3,3,U,4000,4008,26212,27320,36956,37013,39128,35120,MET
+urgent_misses=0 valid=1
+
+case=minimum policy=URGENT_FIRST contention=1 delivered=3
+order,id,type,planned_us,event_us,select_us,tx_start_us,tx_end_us,receive_us,complete_us,response_us,deadline
+1,4,R,0,11,90,1199,10953,11010,13118,13107,NA
+2,6,U,4000,4008,13238,14346,23953,24010,26125,22117,MET
+3,5,R,2000,2007,26216,27324,36953,37010,39118,37111,NA
+urgent_misses=0 valid=1
+
+case=backlog policy=FIFO contention=1 delivered=6
+order,id,type,planned_us,event_us,select_us,tx_start_us,tx_end_us,receive_us,complete_us,response_us,deadline
+1,7,R,0,10,89,1198,10952,11009,13117,13107,NA
+2,8,R,2000,2009,13295,14404,23952,24009,26117,24108,NA
+3,9,R,3000,3008,26220,27329,36952,37009,39117,36109,NA
+4,10,R,4000,4007,39216,40325,49952,50009,52117,48110,NA
+5,11,R,5000,5006,52212,53320,62952,63009,65117,60111,NA
+6,12,U,6000,6009,65208,66316,75952,76009,78124,72115,MISS
+urgent_misses=1 valid=1
+
+case=backlog policy=URGENT_FIRST contention=1 delivered=6
+order,id,type,planned_us,event_us,select_us,tx_start_us,tx_end_us,receive_us,complete_us,response_us,deadline
+1,13,R,0,11,90,1199,10953,11010,13118,13107,NA
+2,18,U,6000,6006,13282,14391,23953,24010,26125,20119,MET
+3,14,R,2000,2007,26230,27338,36953,37010,39118,37111,NA
+4,15,R,3000,3006,39218,40327,49953,50010,52118,49112,NA
+5,16,R,4000,4008,52214,53322,62953,63010,65118,61110,NA
+6,17,R,5000,5007,65209,66318,75953,76010,78118,73111,NA
+urgent_misses=0 valid=1
+
+END PART 3
