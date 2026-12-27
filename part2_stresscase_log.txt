@@ -1,0 +1,381 @@
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd6100,len:0x420
+load:0x403ce000,len:0x90c
+load:0x403d0000,len:0x2370
+entry 0x403ce000
+1 ms busy loop = 1002 us, tick rate = 1000 Hz
+   0.000 ms  Monitor start     #1
+   2.000 ms  Track start       #1
+   2.012 ms  Routine sent      #1
+   2.071 ms  Link start        #1
+   5.123 ms  URGENT sent       #2
+   8.140 ms  Track finish      #1
+  13.050 ms  Gate start        #1
+  15.057 ms  Gate status done  #1
+  15.143 ms  Link start        #2
+  26.050 ms  Gate start        #2
+  28.061 ms  Gate CLOSING      #2
+  28.207 ms  Track start       #3
+  28.218 ms  Routine sent      #3
+  28.276 ms  Link start        #3
+  31.329 ms  URGENT sent       #4
+  34.346 ms  Track finish      #3
+  39.050 ms  Gate start        #3
+  41.057 ms  Gate status done  #3
+  41.143 ms  Link start        #4
+  51.053 ms  Monitor finish    #1
+  52.053 ms  Gate start        #4
+  54.060 ms  Gate CLOSING      #4
+  54.206 ms  Track start       #5
+  54.217 ms  Routine sent      #5
+  54.276 ms  Link start        #5
+  57.328 ms  URGENT sent       #6
+  60.345 ms  Track finish      #5
+  65.050 ms  Gate start        #5
+  67.057 ms  Gate status done  #5
+  67.143 ms  Link start        #6
+  77.000 ms  Track start       #7
+  77.012 ms  Routine sent      #7
+  78.050 ms  Gate start        #6
+  80.057 ms  Gate CLOSING      #6
+  80.143 ms  Link start        #7
+  82.238 ms  URGENT sent       #8
+  85.255 ms  Track finish      #7
+  91.050 ms  Gate start        #7
+  93.057 ms  Gate status done  #7
+  93.143 ms  Link start        #8
+ 100.000 ms  Monitor start     #2
+ 102.000 ms  Track start       #9
+ 102.012 ms  Routine sent      #9
+ 104.050 ms  Gate start        #8
+ 106.057 ms  Gate CLOSING      #8
+ 106.143 ms  Link start        #9
+ 107.238 ms  URGENT sent       #10
+ 110.255 ms  Track finish      #9
+ 117.050 ms  Gate start        #9
+ 119.057 ms  Gate status done  #9
+ 119.143 ms  Link start        #10
+ 127.000 ms  Track start       #11
+ 127.012 ms  Routine sent      #11
+ 129.033 ms  URGENT sent       #12
+ 130.050 ms  Gate start        #10
+ 132.058 ms  Gate CLOSING      #10
+ 132.143 ms  Link start        #11
+ 135.255 ms  Track finish      #11
+ 143.050 ms  Gate start        #11
+ 145.057 ms  Gate status done  #11
+ 145.143 ms  Link start        #12
+ 152.000 ms  Track start       #13
+ 152.012 ms  Routine sent      #13
+ 154.033 ms  URGENT sent       #14
+ 156.050 ms  Gate start        #12
+ 158.057 ms  Gate CLOSING      #12
+ 158.143 ms  Link start        #13
+ 160.255 ms  Track finish      #13
+ 161.397 ms  Monitor finish    #2
+ 169.050 ms  Gate start        #13
+ 171.057 ms  Gate status done  #13
+ 171.143 ms  Link start        #14
+ 177.000 ms  Track start       #15
+ 177.012 ms  Routine sent      #15
+ 179.033 ms  URGENT sent       #16
+ 182.050 ms  Gate start        #14
+ 184.057 ms  Gate CLOSING      #14
+ 184.143 ms  Link start        #15
+ 185.255 ms  Track finish      #15
+ 195.050 ms  Gate start        #15
+ 197.057 ms  Gate status done  #15
+ 197.143 ms  Link start        #16
+ 200.000 ms  Monitor start     #3
+ 202.000 ms  Track start       #17
+ 202.012 ms  Routine sent      #17
+ 204.033 ms  URGENT sent       #18
+ 207.049 ms  Track finish      #17
+ 208.050 ms  Gate start        #16
+ 210.057 ms  Gate CLOSING      #16
+ 210.143 ms  Link start        #17
+ 221.050 ms  Gate start        #17
+ 223.057 ms  Gate status done  #17
+ 223.143 ms  Link start        #18
+ 227.000 ms  Track start       #19
+ 227.012 ms  Routine sent      #19
+ 229.033 ms  URGENT sent       #20
+ 232.049 ms  Track finish      #19
+ 234.050 ms  Gate start        #18
+ 236.057 ms  Gate CLOSING      #18
+ 236.143 ms  Link start        #19
+ 247.050 ms  Gate start        #19
+ 249.057 ms  Gate status done  #19
+ 249.143 ms  Link start        #20
+ 252.000 ms  Track start       #21
+ 252.012 ms  Routine sent      #21
+ 254.033 ms  URGENT sent       #22
+ 257.049 ms  Track finish      #21
+ 258.191 ms  Monitor finish    #3
+ 260.050 ms  Gate start        #20
+ 262.058 ms  Gate CLOSING      #20
+ 262.143 ms  Link start        #21
+ 273.050 ms  Gate start        #21
+ 275.057 ms  Gate status done  #21
+ 275.143 ms  Link start        #22
+ 277.000 ms  Track start       #23
+ 277.012 ms  Routine sent      #23
+ 279.033 ms  URGENT sent       #24
+ 282.049 ms  Track finish      #23
+ 286.050 ms  Gate start        #22
+ 288.057 ms  Gate CLOSING      #22
+ 288.143 ms  Link start        #23
+ 299.050 ms  Gate start        #23
+ 301.061 ms  Gate status done  #23
+ 301.146 ms  Link start        #24
+ 302.201 ms  Track start       #25
+ 302.212 ms  Routine sent      #25
+ 304.233 ms  URGENT sent       #26
+ 307.250 ms  Track finish      #25
+ 307.301 ms  Monitor start     #4
+ 312.050 ms  Gate start        #24
+ 314.057 ms  Gate CLOSING      #24
+ 314.143 ms  Link start        #25
+ 325.050 ms  Gate start        #25
+ 327.061 ms  Gate status done  #25
+ 327.146 ms  Link start        #26
+ 328.197 ms  Track start       #27
+ 328.208 ms  Routine sent      #27
+ 330.229 ms  URGENT sent       #28
+ 333.246 ms  Track finish      #27
+ 338.050 ms  Gate start        #26
+ 340.057 ms  Gate CLOSING      #26
+ 340.143 ms  Link start        #27
+ 351.050 ms  Gate start        #27
+ 353.061 ms  Gate status done  #27
+ 353.146 ms  Link start        #28
+ 354.197 ms  Track start       #29
+ 354.208 ms  Routine sent      #29
+ 356.229 ms  URGENT sent       #30
+ 359.246 ms  Track finish      #29
+ 360.361 ms  Monitor finish    #4
+ 364.050 ms  Gate start        #28
+ 366.057 ms  Gate CLOSING      #28
+ 366.143 ms  Link start        #29
+ 377.053 ms  Gate start        #29
+ 379.060 ms  Gate status done  #29
+ 379.146 ms  Link start        #30
+ 380.196 ms  Track start       #31
+ 380.207 ms  Routine sent      #31
+ 382.228 ms  URGENT sent       #32
+ 385.245 ms  Track finish      #31
+ 390.050 ms  Gate start        #30
+ 392.058 ms  Gate CLOSING      #30
+ 392.143 ms  Link start        #31
+ 400.000 ms  Monitor start     #5
+ 402.000 ms  Track start       #33
+ 402.012 ms  Routine sent      #33
+ 403.050 ms  Gate start        #31
+ 405.057 ms  Gate status done  #31
+ 405.143 ms  Link start        #32
+ 407.238 ms  URGENT sent       #34
+ 410.255 ms  Track finish      #33
+ 416.050 ms  Gate start        #32
+ 418.057 ms  Gate CLOSING      #32
+ 418.143 ms  Link start        #33
+ 427.000 ms  Track start       #35
+ 427.012 ms  Routine sent      #35
+ 429.050 ms  Gate start        #33
+ 431.057 ms  Gate status done  #33
+ 431.143 ms  Link start        #34
+ 432.238 ms  URGENT sent       #36
+ 435.255 ms  Track finish      #35
+ 442.050 ms  Gate start        #34
+ 444.057 ms  Gate CLOSING      #34
+ 444.143 ms  Link start        #35
+ 452.000 ms  Track start       #37
+ 452.012 ms  Routine sent      #37
+ 454.033 ms  URGENT sent       #38
+ 455.050 ms  Gate start        #35
+ 457.057 ms  Gate status done  #35
+ 457.143 ms  Link start        #36
+ 460.255 ms  Track finish      #37
+ 461.396 ms  Monitor finish    #5
+ 468.050 ms  Gate start        #36
+ 470.057 ms  Gate CLOSING      #36
+ 470.143 ms  Link start        #37
+ 477.000 ms  Track start       #39
+ 477.012 ms  Routine sent      #39
+ 479.033 ms  URGENT sent       #40
+ 481.050 ms  Gate start        #37
+ 483.057 ms  Gate status done  #37
+ 483.143 ms  Link start        #38
+ 485.255 ms  Track finish      #39
+ 494.050 ms  Gate start        #38
+ 496.057 ms  Gate CLOSING      #38
+ 496.143 ms  Link start        #39
+ 500.000 ms  Monitor start     #6
+ 502.000 ms  Track start       #41
+ 502.012 ms  Routine sent      #41
+ 504.033 ms  URGENT sent       #42
+ 507.050 ms  Gate start        #39
+ 509.057 ms  Gate status done  #39
+ 509.143 ms  Link start        #40
+ 510.255 ms  Track finish      #41
+ 520.050 ms  Gate start        #40
+ 522.058 ms  Gate CLOSING      #40
+ 522.143 ms  Link start        #41
+ 527.000 ms  Track start       #43
+ 527.012 ms  Routine sent      #43
+ 529.033 ms  URGENT sent       #44
+ 532.049 ms  Track finish      #43
+ 533.050 ms  Gate start        #41
+ 535.057 ms  Gate status done  #41
+ 535.143 ms  Link start        #42
+ 546.050 ms  Gate start        #42
+ 548.057 ms  Gate CLOSING      #42
+ 548.143 ms  Link start        #43
+ 552.000 ms  Track start       #45
+ 552.012 ms  Routine sent      #45
+ 554.033 ms  URGENT sent       #46
+ 557.049 ms  Track finish      #45
+ 558.191 ms  Monitor finish    #6
+ 559.050 ms  Gate start        #43
+ 561.057 ms  Gate status done  #43
+ 561.143 ms  Link start        #44
+ 572.050 ms  Gate start        #44
+ 574.057 ms  Gate CLOSING      #44
+ 574.143 ms  Link start        #45
+ 577.000 ms  Track start       #47
+ 577.012 ms  Routine sent      #47
+ 579.033 ms  URGENT sent       #48
+ 582.049 ms  Track finish      #47
+ 585.050 ms  Gate start        #45
+ 587.057 ms  Gate status done  #45
+ 587.143 ms  Link start        #46
+ 598.050 ms  Gate start        #46
+ 600.061 ms  Gate CLOSING      #46
+ 600.146 ms  Link start        #47
+ 601.197 ms  Monitor start     #7
+ 602.000 ms  Track start       #49
+ 602.012 ms  Routine sent      #49
+ 604.033 ms  URGENT sent       #50
+ 607.049 ms  Track finish      #49
+ 611.050 ms  Gate start        #47
+ 613.057 ms  Gate status done  #47
+ 613.143 ms  Link start        #48
+ 624.050 ms  Gate start        #48
+ 626.057 ms  Gate CLOSING      #48
+ 626.143 ms  Link start        #49
+ 627.197 ms  Track start       #51
+ 627.208 ms  Routine sent      #51
+ 629.229 ms  URGENT sent       #52
+ 632.246 ms  Track finish      #51
+ 637.050 ms  Gate start        #49
+ 639.057 ms  Gate status done  #49
+ 639.143 ms  Link start        #50
+ 650.050 ms  Gate start        #50
+ 652.061 ms  Gate CLOSING      #50
+ 652.147 ms  Link start        #51
+ 653.197 ms  Track start       #53
+ 653.209 ms  Routine sent      #53
+ 655.230 ms  URGENT sent       #54
+ 658.246 ms  Track finish      #53
+ 659.370 ms  Monitor finish    #7
+ 663.050 ms  Gate start        #51
+ 665.057 ms  Gate status done  #51
+ 665.143 ms  Link start        #52
+ 676.050 ms  Gate start        #52
+ 678.061 ms  Gate CLOSING      #52
+ 678.146 ms  Link start        #53
+ 679.197 ms  Track start       #55
+ 679.208 ms  Routine sent      #55
+ 681.229 ms  URGENT sent       #56
+ 684.246 ms  Track finish      #55
+ 689.050 ms  Gate start        #53
+ 691.057 ms  Gate status done  #53
+ 691.143 ms  Link start        #54
+ 700.000 ms  Monitor start     #8
+ 702.053 ms  Gate start        #54
+ 704.060 ms  Gate CLOSING      #54
+ 704.146 ms  Link start        #55
+ 705.196 ms  Track start       #57
+ 705.208 ms  Routine sent      #57
+ 707.228 ms  URGENT sent       #58
+ 710.245 ms  Track finish      #57
+ 715.050 ms  Gate start        #55
+ 717.057 ms  Gate status done  #55
+ 717.143 ms  Link start        #56
+ 727.000 ms  Track start       #59
+ 727.012 ms  Routine sent      #59
+ 728.050 ms  Gate start        #56
+ 730.057 ms  Gate CLOSING      #56
+ 730.143 ms  Link start        #57
+ 732.238 ms  URGENT sent       #60
+ 735.255 ms  Track finish      #59
+ 741.050 ms  Gate start        #57
+ 743.057 ms  Gate status done  #57
+ 743.143 ms  Link start        #58
+ 752.000 ms  Track start       #61
+ 752.012 ms  Routine sent      #61
+ 754.050 ms  Gate start        #58
+ 756.057 ms  Gate CLOSING      #58
+ 756.143 ms  Link start        #59
+ 757.238 ms  URGENT sent       #62
+ 760.255 ms  Track finish      #61
+ 761.386 ms  Monitor finish    #8
+ 767.050 ms  Gate start        #59
+ 769.057 ms  Gate status done  #59
+ 769.143 ms  Link start        #60
+ 777.000 ms  Track start       #63
+ 777.012 ms  Routine sent      #63
+ 779.033 ms  URGENT sent       #64
+ 780.050 ms  Gate start        #60
+ 782.058 ms  Gate CLOSING      #60
+ 782.143 ms  Link start        #61
+ 785.255 ms  Track finish      #63
+ 793.050 ms  Gate start        #61
+ 795.057 ms  Gate status done  #61
+ 795.143 ms  Link start        #62
+ 800.000 ms  Monitor start     #9
+ 802.000 ms  Track start       #65
+ 802.012 ms  Routine sent      #65
+ 804.033 ms  URGENT sent       #66
+ 806.050 ms  Gate start        #62
+ 808.057 ms  Gate CLOSING      #62
+ 808.143 ms  Link start        #63
+ 810.255 ms  Track finish      #65
+ 819.050 ms  Gate start        #63
+ 821.057 ms  Gate status done  #63
+ 821.143 ms  Link start        #64
+ 827.000 ms  Track start       #67
+ 827.012 ms  Routine sent      #67
+ 829.033 ms  URGENT sent       #68
+ 832.050 ms  Gate start        #64
+ 834.057 ms  Gate CLOSING      #64
+ 834.143 ms  Link start        #65
+ 835.255 ms  Track finish      #67
+ 845.050 ms  Gate start        #65
+ 847.057 ms  Gate status done  #65
+ 847.143 ms  Link start        #66
+ 852.000 ms  Track start       #69
+ 852.012 ms  Routine sent      #69
+ 854.033 ms  URGENT sent       #70
+ 857.049 ms  Track finish      #69
+ 858.050 ms  Gate start        #66
+ 860.057 ms  Gate CLOSING      #66
+ 860.143 ms  Link start        #67
+ 861.396 ms  Monitor finish    #9
+ 871.050 ms  Gate start        #67
+ 873.057 ms  Gate status done  #67
+ 873.143 ms  Link start        #68
+ 877.000 ms  Track start       #71
+ 877.012 ms  Routine sent      #71
+ 879.033 ms  URGENT sent       #72
+ 882.049 ms  Track finish      #71
+ 884.050 ms  Gate start        #68
+ 886.057 ms  Gate CLOSING      #68
+ 886.143 ms  Link start        #69
+ 897.050 ms  Gate start        #69
+ 899.057 ms  Gate status done  #69
+ 899.143 ms  Link start        #70
+ 900.197 ms  Monitor start     #10
