@@ -1,0 +1,141 @@
+Part 3 FIFO vs urgent-first (final combined sketch)
+Sketch: sketch.ino (Wokwi https://wokwi.com/projects/484734776892944385)
+Board: Wokwi ESP32-C3, Arduino template
+Date: 2026-12-29
+Settings: TEST_MODE = 3
+Workloads: minimum (routine at 0, 2 ms, urgent at 4 ms) and backlog (routine at 0, 2, 3, 4, 5 ms, urgent at 6 ms), each run under FIFO and urgent-first
+Link: 10 ms transmission delay, one message at a time. Urgent deadline 50 ms end to end.
+CSV times are in us from the start of each run. The trace at the end shows the four runs in sequence.
+
+1 ms busy loop = 1003 us, tick rate = 1000 Hz
+
+PART 3 | FIFO vs urgent-first | urgent deadline 50 ms
+case=minimum policy=FIFO contention=1 delivered=3
+order,id,type,planned_us,event_us,select_us,tx_start_us,tx_end_us,receive_us,complete_us,response_us,deadline
+1,1,R,0,8,82,1093,10959,11013,13024,13016,NA
+2,2,R,2000,2006,13139,14150,23959,24013,26024,24018,NA
+3,3,U,4000,4006,26114,27125,36959,37013,39030,35024,MET
+urgent_misses=0 valid=1
+
+case=minimum policy=URGENT_FIRST contention=1 delivered=3
+order,id,type,planned_us,event_us,select_us,tx_start_us,tx_end_us,receive_us,complete_us,response_us,deadline
+1,4,R,0,8,82,1094,10959,11013,13024,13016,NA
+2,6,U,4000,4003,13137,14148,23959,24013,26030,22027,MET
+3,5,R,2000,2006,26122,27133,36959,37013,39024,37018,NA
+urgent_misses=0 valid=1
+
+case=backlog policy=FIFO contention=1 delivered=6
+order,id,type,planned_us,event_us,select_us,tx_start_us,tx_end_us,receive_us,complete_us,response_us,deadline
+1,7,R,0,8,82,1093,10959,11013,13024,13016,NA
+2,8,R,2000,2006,13180,14191,23959,24013,26024,24018,NA
+3,9,R,3000,3004,26122,27134,36959,37013,39024,36020,NA
+4,10,R,4000,4005,39120,40131,49959,50013,52024,48019,NA
+5,11,R,5000,5004,52117,53128,62959,63013,65024,60020,NA
+6,12,U,6000,6005,65114,66126,75959,76013,78030,72025,MISS
+urgent_misses=1 valid=1
+
+case=backlog policy=URGENT_FIRST contention=1 delivered=6
+order,id,type,planned_us,event_us,select_us,tx_start_us,tx_end_us,receive_us,complete_us,response_us,deadline
+1,13,R,0,8,82,1094,10959,11013,13024,13016,NA
+2,18,U,6000,6006,13172,14184,23959,24013,26030,20024,MET
+3,14,R,2000,2006,26131,27142,36959,37013,39024,37018,NA
+4,15,R,3000,3005,39121,40132,49959,50013,52024,49019,NA
+5,16,R,4000,4006,52118,53129,62959,63013,65024,61018,NA
+6,17,R,5000,5004,65115,66126,75959,76013,78024,73020,NA
+urgent_misses=0 valid=1
+
+   0.000 ms  Monitor start     #1
+   2.054 ms  Routine sent      #1
+   2.126 ms  Link start        #1
+   4.052 ms  Routine sent      #2
+   6.052 ms  URGENT sent       #3
+  13.057 ms  Gate start        #1
+  15.068 ms  Gate status done  #1
+  15.183 ms  Link start        #2
+  26.057 ms  Gate start        #2
+  28.068 ms  Gate status done  #2
+  28.158 ms  Link start        #3
+  39.057 ms  Gate start        #3
+  41.074 ms  Gate CLOSING      #3
+  43.285 ms  Monitor finish    #1
+ 100.000 ms  Monitor start     #2
+ 129.995 ms  Monitor finish    #2
+ 200.000 ms  Monitor start     #3
+ 229.995 ms  Monitor finish    #3
+ 300.000 ms  Monitor start     #4
+ 302.054 ms  Routine sent      #4
+ 302.126 ms  Link start        #4
+ 304.052 ms  Routine sent      #5
+ 306.049 ms  URGENT sent       #6
+ 313.057 ms  Gate start        #4
+ 315.068 ms  Gate status done  #4
+ 315.181 ms  Link start        #6
+ 326.057 ms  Gate start        #6
+ 328.074 ms  Gate CLOSING      #6
+ 328.166 ms  Link start        #5
+ 339.057 ms  Gate start        #5
+ 341.068 ms  Gate status done  #5
+ 343.283 ms  Monitor finish    #4
+ 400.000 ms  Monitor start     #5
+ 429.995 ms  Monitor finish    #5
+ 500.000 ms  Monitor start     #6
+ 529.995 ms  Monitor finish    #6
+ 600.000 ms  Monitor start     #7
+ 602.054 ms  Routine sent      #7
+ 602.126 ms  Link start        #7
+ 604.052 ms  Routine sent      #8
+ 605.050 ms  Routine sent      #9
+ 606.051 ms  Routine sent      #10
+ 607.050 ms  Routine sent      #11
+ 608.051 ms  URGENT sent       #12
+ 613.057 ms  Gate start        #7
+ 615.068 ms  Gate status done  #7
+ 615.224 ms  Link start        #8
+ 626.057 ms  Gate start        #8
+ 628.068 ms  Gate status done  #8
+ 628.166 ms  Link start        #9
+ 639.057 ms  Gate start        #9
+ 641.068 ms  Gate status done  #9
+ 641.164 ms  Link start        #10
+ 645.931 ms  Monitor finish    #7
+ 652.057 ms  Gate start        #10
+ 654.068 ms  Gate status done  #10
+ 654.161 ms  Link start        #11
+ 665.057 ms  Gate start        #11
+ 667.068 ms  Gate status done  #11
+ 667.158 ms  Link start        #12
+ 678.057 ms  Gate start        #12
+ 680.074 ms  Gate CLOSING      #12
+ 700.000 ms  Monitor start     #8
+ 735.253 ms  Monitor finish    #8
+ 800.000 ms  Monitor start     #9
+ 829.995 ms  Monitor finish    #9
+ 900.000 ms  Monitor start     #10
+ 902.054 ms  Routine sent      #13
+ 902.126 ms  Link start        #13
+ 904.052 ms  Routine sent      #14
+ 905.051 ms  Routine sent      #15
+ 906.052 ms  Routine sent      #16
+ 907.050 ms  Routine sent      #17
+ 908.052 ms  URGENT sent       #18
+ 913.057 ms  Gate start        #13
+ 915.068 ms  Gate status done  #13
+ 915.216 ms  Link start        #18
+ 926.057 ms  Gate start        #18
+ 928.074 ms  Gate CLOSING      #18
+ 928.175 ms  Link start        #14
+ 939.057 ms  Gate start        #14
+ 941.068 ms  Gate status done  #14
+ 941.165 ms  Link start        #15
+ 945.933 ms  Monitor finish    #10
+ 952.057 ms  Gate start        #15
+ 954.068 ms  Gate status done  #15
+ 954.162 ms  Link start        #16
+ 965.057 ms  Gate start        #16
+ 967.068 ms  Gate status done  #16
+ 967.159 ms  Link start        #17
+ 978.057 ms  Gate start        #17
+ 980.068 ms  Gate status done  #17
+1000.000 ms  Monitor start     #11
+END PART 3
+END OF SELECTED TESTS
