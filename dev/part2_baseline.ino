@@ -1,0 +1,126 @@
+// WIF3008 Railway Crossing: Part 2 No. 1 starter (ESP32-C3 + FreeRTOS)
+
+const uint32_t ITER_PER_MS = 2575;   // from the Part 1 calibration
+const uint32_t LINK_DELAY_MS = 10;
+const int LED_PIN = 8;               // status indicator
+
+struct Message { uint32_t id; bool urgent; uint32_t eventUs; };
+
+QueueHandle_t senderQueue, receiverQueue;
+TickType_t startTick;
+
+// ---- Small RAM log, printed later so Serial does not disturb timing ----
+struct LogEntry { uint32_t us; const char *what; uint32_t id; };
+const int LOG_SIZE = 200;
+LogEntry logBuf[LOG_SIZE];
+volatile int logCount = 0;
+portMUX_TYPE logMux = portMUX_INITIALIZER_UNLOCKED;
+
+void logEvent(const char *what, uint32_t id) {
+  portENTER_CRITICAL(&logMux);
+  if (logCount < LOG_SIZE) {
+    logBuf[logCount] = { (uint32_t)micros(), what, id };
+    logCount++;
+  }
+  portEXIT_CRITICAL(&logMux);
+}
+
+// CPU load: keeps the CPU busy (unlike vTaskDelay, which blocks)
+void busyWork(uint32_t iterations) {
+  for (volatile uint32_t i = 0; i < iterations; i++) {}
+}
+uint32_t msToIter(float ms) { return (uint32_t)(ms * ITER_PER_MS); }
+
+// Priority 4: receiver
+void GateControlTask(void *p) {
+  Message m;
+  for (;;) {
+    xQueueReceive(receiverQueue, &m, portMAX_DELAY);
+    logEvent("Gate start", m.id);
+    busyWork(msToIter(2.0));   // 2.0 + logging, about 2.1 ms
+    logEvent(m.urgent ? "Gate CLOSING" : "Gate status done", m.id);
+  }
+}
+
+// Priority 3: simulated link (FIFO for now; Member 3 adds urgent-first)
+void CommLinkTask(void *p) {
+  Message m;
+  for (;;) {
+    xQueueReceive(senderQueue, &m, portMAX_DELAY);
+    logEvent("Link start", m.id);
+    busyWork(msToIter(1.0));   // about 1.1 ms with overhead
+    vTaskDelay(pdMS_TO_TICKS(LINK_DELAY_MS));
+    xQueueSend(receiverQueue, &m, portMAX_DELAY);
+  }
+}
+
+// Priority 2: periodic sender, 50 ms, first release 2 ms after Monitor
+void TrackSensorTask(void *p) {
+  const TickType_t period = pdMS_TO_TICKS(50);
+  TickType_t wake = startTick + pdMS_TO_TICKS(2);
+  vTaskDelay(wake - xTaskGetTickCount());   // wait for first release
+  uint32_t nextId = 1;
+  for (;;) {
+    logEvent("Track start", nextId);
+
+    Message routine = { nextId++, false, (uint32_t)micros() };
+    logEvent("Routine sent", routine.id);
+    xQueueSend(senderQueue, &routine, 0);
+
+    busyWork(msToIter(2.0));
+    Message alert = { nextId++, true, (uint32_t)micros() };
+    logEvent("URGENT sent", alert.id);
+    xQueueSend(senderQueue, &alert, 0);
+
+    busyWork(msToIter(3.0));
+    logEvent("Track finish", routine.id);
+    vTaskDelayUntil(&wake, period);
+  }
+}
+
+// Priority 1: periodic background load, 100 ms
+void SystemMonitorTask(void *p) {
+  const TickType_t period = pdMS_TO_TICKS(100);
+  TickType_t wake = startTick;
+  vTaskDelay(wake - xTaskGetTickCount());   // wait for first release
+  uint32_t job = 1;
+  for (;;) {
+    logEvent("Monitor start", job);
+    busyWork(msToIter(30.0));
+    digitalWrite(LED_PIN, !digitalRead(LED_PIN));
+    logEvent("Monitor finish", job++);
+    vTaskDelayUntil(&wake, period);
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+  pinMode(LED_PIN, OUTPUT);
+
+  // Calibration check: should print close to 1000 us
+  uint32_t t = micros();
+  busyWork(ITER_PER_MS);
+  Serial.printf("1 ms busy loop = %lu us, tick rate = %d Hz\n",
+                (unsigned long)(micros() - t), (int)configTICK_RATE_HZ);
+
+  senderQueue = xQueueCreate(10, sizeof(Message));
+  receiverQueue = xQueueCreate(10, sizeof(Message));
+  startTick = xTaskGetTickCount() + pdMS_TO_TICKS(100);
+
+  xTaskCreate(GateControlTask,   "Gate",    4096, NULL, 4, NULL);
+  xTaskCreate(CommLinkTask,      "Link",    4096, NULL, 3, NULL);
+  xTaskCreate(TrackSensorTask,   "Track",   4096, NULL, 2, NULL);
+  xTaskCreate(SystemMonitorTask, "Monitor", 4096, NULL, 1, NULL);
+}
+
+void loop() {
+  delay(600);                // let the system run for about 0.5 s
+  int n = logCount;
+  for (int i = 0; i < n; i++) {
+    Serial.printf("%8.3f ms  %-17s #%lu\n",
+                  (logBuf[i].us - logBuf[0].us) / 1000.0,
+                  logBuf[i].what, (unsigned long)logBuf[i].id);
+  }
+  vTaskDelete(NULL);
+}
