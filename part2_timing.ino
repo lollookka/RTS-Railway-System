@@ -3,6 +3,8 @@
 const uint32_t ITER_PER_MS = 2575;   // from the Part 1 calibration
 const uint32_t LINK_DELAY_MS = 10;
 const uint32_t RUN_MS = 1000;
+#define TEST_MODE 1   // 1 = normal (50 ms), 2 = stress (25 ms)
+const uint32_t SENSOR_PERIOD_MS = (TEST_MODE == 2) ? 25 : 50;
 uint32_t runEndUs;
 const int LED_PIN = 8;               // status indicator
 
@@ -118,7 +120,7 @@ void CommLinkTask(void *p) {
 
 // Priority 2: periodic sender, 50 ms, first release 2 ms after Monitor
 void TrackSensorTask(void *p) {
-  const TickType_t period = pdMS_TO_TICKS(50);
+  const TickType_t period = pdMS_TO_TICKS(SENSOR_PERIOD_MS);
   TickType_t wake = startTick + pdMS_TO_TICKS(2);
   vTaskDelay(wake - xTaskGetTickCount());
   uint32_t job = 1;
